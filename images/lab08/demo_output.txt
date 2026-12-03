@@ -1,0 +1,60 @@
+=== ДЕМОНСТРАЦИЯ ЛР8: модель Student как словарь ===
+
+[1] Модель Student и функции над записью
+  STUDENT_FIELDS = ('fio', 'birthdate', 'group', 'gpa')
+  make_student(... gpa=4) = {'fio': 'Иванов Иван Иванович', 'birthdate': '2007-05-14', 'group': 'БИВТ-26-6-1', 'gpa': 4.0}
+  student_age(s1, today=2026-09-19) = 19
+  format_student(s1) = Иванов И.И. (БИВТ-26-6-1), 19 лет, GPA 4.00
+  student_age(..., 2026-09-19) = 18, student_age(..., 2026-09-20) = 19
+  student_to_dict(s1) — копия; после copy['gpa'] = 5.0 у s1 gpa = 4.0
+  update_student(s1, gpa=4.8) = {'fio': 'Иванов Иван Иванович', 'birthdate': '2007-05-14', 'group': 'БИВТ-26-6-1', 'gpa': 4.8}
+  s1 после update_student = {'fio': 'Иванов Иван Иванович', 'birthdate': '2007-05-14', 'group': 'БИВТ-26-6-1', 'gpa': 4.0}
+  update_student(s1, email='...')
+    -> KeyError: "update_student: неизвестные поля ['email']; допустимые поля: ('fio', 'birthdate', 'group', 'gpa')"
+  update_student(s1, gpa=7)
+    -> ValueError: gpa: ожидалось 0 <= gpa <= 5, получено 7
+
+[2] Валидация: неверная дата и gpa = 7
+  make_student(..., birthdate='2003-02-30')
+    -> ValueError: birthdate: '2003-02-30' — несуществующая дата (day 30 must be in range 1..28 for month 2 in year 2003)
+  make_student(..., birthdate='14.05.2007')
+    -> ValueError: birthdate: ожидался формат YYYY-MM-DD, получено '14.05.2007'
+  make_student(..., gpa=7)
+    -> ValueError: gpa: ожидалось 0 <= gpa <= 5, получено 7
+  validate_student(запись без group)
+    -> ValueError: student: неверный набор ключей; ожидалось ровно ('fio', 'birthdate', 'group', 'gpa'); не хватает ['group'], лишние —
+  validate_student(запись с лишним ключом)
+    -> ValueError: student: неверный набор ключей; ожидалось ровно ('fio', 'birthdate', 'group', 'gpa'); не хватает —, лишние ['email']
+  make_student(..., birthdate в будущем)
+    -> ValueError: birthdate: дата '2999-01-01' находится в будущем (сегодня 2026-12-04)
+
+[3] Корректные записи: JSON -> list[dict] -> JSON
+  students_from_json(students_input.json): загружено 4 записи
+    Иванов И.И. (БИВТ-26-6-1), 19 лет, GPA 4.30
+    Петрова М.С. (БИВТ-25-6-2), 19 лет, GPA 4.75
+    Смирнов А.В. (БИВТ-26-6-1), 18 лет, GPA 3.90
+    Кузнецова А.Д. (БИВТ-27-6-1), 18 лет, GPA 5.00
+  students_to_json(...): сохранено 4 записи в students_output.json
+  students_from_json(students_output.json): загружено 4 записи
+
+[4] Битые записи и политики обработки (students_bad.json)
+  students_from_json(bad) — политика strict (по умолчанию)
+    -> ValueError: students_bad.json: запись #2: birthdate: '2003-02-30' — несуществующая дата (day 30 must be in range 1..28 for month 2 in year 2003)
+  students_from_json(bad, policy='skip'):
+students_bad.json: пропущено 5 из 7 записей:
+  - запись #2: birthdate: '2003-02-30' — несуществующая дата (day 30 must be in range 1..28 for month 2 in year 2003)
+  - запись #3: gpa: ожидалось 0 <= gpa <= 5, получено 7
+  - запись #4: student: в записи нет полей ['group']
+  - запись #5: birthdate: ожидался формат YYYY-MM-DD, получено '14.05.2007'
+  - запись #6: fio: пустая строка
+  policy='skip': загружено 2 записи
+    Соколов П.А. (БИВТ-24-6-1), 21 год, GPA 4.40
+    Морозова О.И. (БИВТ-25-6-2), 20 лет, GPA 3.60
+
+[5] ★ students_from_csv: gpa из CSV приводится к float
+  students_from_csv(students.csv): загружено 3 записи
+    Соколов П.А. (БИВТ-24-6-1), 21 год, GPA 4.40  (type(gpa) = float)
+    Морозова О.И. (БИВТ-25-6-2), 20 лет, GPA 3.60  (type(gpa) = float)
+    Волков Д.О. (БИВТ-26-6-1), 19 лет, GPA 4.15  (type(gpa) = float)
+
+OK: 21 проверок
