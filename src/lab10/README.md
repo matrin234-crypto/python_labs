@@ -43,6 +43,12 @@ python -m src.lab10.bench
 python -m doctest src/lab10/structures.py src/lab10/linked_list.py
 ```
 
+Реализовано по принципу no news is good news, так что если нужно подробнее, то:
+
+```
+python -m doctest -v src/lab10/structures.py src/lab10/linked_list.py
+```
+
 ## Задание A. Стек и очередь — [structures.py](/src/lab10/structures.py)
 
 Стек — это просто `list`, очередь — `collections.deque`; функции меняют
